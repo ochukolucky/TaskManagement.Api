@@ -26,7 +26,7 @@ namespace TaskManagement.Domain.Entities
 
         public bool isExpired(DateTimeOffset nowUtc) => ExpiresAtUtc <= nowUtc;
 
-       // public bool isActive 
+       // public bool isActive //
 
 
     }
