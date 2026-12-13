@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/Badges";
 import { Pagination } from "@/components/Pagination";
+import {
+  defaultFilters,
+  TaskFilters,
+  toSortParams,
+  type TaskFilterValues,
+} from "@/components/TaskFilters";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useTasks } from "@/hooks/useTasks";
 import { formatDateTime, isOverdue } from "@/lib/format";
 import { toApiError } from "@/lib/problem";
@@ -28,14 +35,52 @@ function TaskRowSkeleton() {
 
 export default function TasksPage() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<TaskFilterValues>(defaultFilters);
+  const debouncedSearch = useDebounce(search.trim(), 400);
+
+  const { sortBy, sortOrder } = toSortParams(filters.sort);
+  const hasCriteria = debouncedSearch !== "" || filters.status !== "" || filters.priority !== "";
+
   const { data, isLoading, isError, error, refetch, isPlaceholderData } = useTasks({
     page,
     pageSize: PAGE_SIZE,
+    search: debouncedSearch,
+    status: filters.status || undefined,
+    priority: filters.priority || undefined,
+    sortBy,
+    sortOrder,
   });
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-bold">Tasks</h1>
+
+      <div>
+        <label htmlFor="search" className="sr-only">
+          Search tasks by title
+        </label>
+        <input
+          id="search"
+          type="search"
+          value={search}
+          maxLength={100}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1); // a new search always starts from the first page
+          }}
+          placeholder="Search tasks by title..."
+          className="w-full rounded border border-gray-500 bg-transparent px-3 py-2"
+        />
+      </div>
+
+      <TaskFilters
+        values={filters}
+        onChange={(values) => {
+          setFilters(values);
+          setPage(1); // changing a filter or the sort also starts from the first page
+        }}
+      />
 
       {isLoading && (
         <div
@@ -59,12 +104,13 @@ export default function TasksPage() {
       )}
 
       {data && !isError && data.items.length === 0 && (
-        <p className="text-gray-400">You have no tasks yet.</p>
+        <p className="text-gray-400">
+          {hasCriteria ? "No tasks match your search or filters." : "You have no tasks yet."}
+        </p>
       )}
 
       {data && !isError && data.items.length > 0 && (
         <>
-          {/* While the next page loads, the old rows stay on screen, slightly dimmed. */}
           <ul
             className={`divide-y divide-gray-700 rounded border border-gray-700 transition-opacity ${
               isPlaceholderData ? "opacity-60" : ""
