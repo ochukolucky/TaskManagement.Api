@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/Badges";
+import { Pagination } from "@/components/Pagination";
 import { useTasks } from "@/hooks/useTasks";
 import { formatDateTime, isOverdue } from "@/lib/format";
 import { toApiError } from "@/lib/problem";
+
+// Temporary: 5 per page so the demo data has 2 pages. We will set this back to 10 later.
+const PAGE_SIZE = 5;
 
 // A grey, pulsing placeholder row shown while the list is loading.
 function TaskRowSkeleton() {
@@ -22,7 +27,11 @@ function TaskRowSkeleton() {
 }
 
 export default function TasksPage() {
-  const { data, isLoading, isError, error, refetch } = useTasks({ page: 1, pageSize: 10 });
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useTasks({
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
@@ -55,7 +64,12 @@ export default function TasksPage() {
 
       {data && !isError && data.items.length > 0 && (
         <>
-          <ul className="divide-y divide-gray-700 rounded border border-gray-700">
+          {/* While the next page loads, the old rows stay on screen, slightly dimmed. */}
+          <ul
+            className={`divide-y divide-gray-700 rounded border border-gray-700 transition-opacity ${
+              isPlaceholderData ? "opacity-60" : ""
+            }`}
+          >
             {data.items.map((task) => (
               <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
@@ -76,9 +90,18 @@ export default function TasksPage() {
               </li>
             ))}
           </ul>
+
           <p className="text-sm text-gray-400">
-            Showing {data.items.length} of {data.totalCount} tasks
+            Showing {(data.page - 1) * data.pageSize + 1}–
+            {(data.page - 1) * data.pageSize + data.items.length} of {data.totalCount} tasks
           </p>
+
+          <Pagination
+            page={page}
+            totalPages={data.totalPages}
+            onPageChange={setPage}
+            disabled={isPlaceholderData}
+          />
         </>
       )}
     </main>
