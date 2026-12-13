@@ -16,6 +16,9 @@ export function NavBar() {
           <Link href="/dashboard" className="text-sm hover:underline">
             Dashboard
           </Link>
+          <Link href="/tasks" className="text-sm hover:underline">
+            Tasks
+          </Link>
         </div>
 
         <div className="flex items-center gap-4 text-sm">
