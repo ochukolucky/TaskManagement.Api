@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { PriorityBadge, StatusBadge } from "@/components/Badges";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Pagination } from "@/components/Pagination";
 import {
   defaultFilters,
@@ -10,10 +12,11 @@ import {
   type TaskFilterValues,
 } from "@/components/TaskFilters";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useDeleteTask } from "@/hooks/useDeleteTask";
 import { useTasks } from "@/hooks/useTasks";
 import { formatDateTime, isOverdue } from "@/lib/format";
 import { toApiError } from "@/lib/problem";
-import Link from "next/link";
+import type { TaskResponse } from "@/types/api";
 
 // Temporary: 5 per page so the demo data has 2 pages. We will set this back to 10 later.
 const PAGE_SIZE = 5;
@@ -38,7 +41,9 @@ export default function TasksPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<TaskFilterValues>(defaultFilters);
+  const [taskToDelete, setTaskToDelete] = useState<TaskResponse | null>(null);
   const debouncedSearch = useDebounce(search.trim(), 400);
+  const deleteTask = useDeleteTask();
 
   const { sortBy, sortOrder } = toSortParams(filters.sort);
   const hasCriteria = debouncedSearch !== "" || filters.status !== "" || filters.priority !== "";
@@ -53,12 +58,30 @@ export default function TasksPage() {
     sortOrder,
   });
 
+  function confirmDelete() {
+    if (!taskToDelete) return;
+    // If this was the only row on a later page, go back one page afterwards.
+    const wasOnlyRowOnPage = data?.items.length === 1 && page > 1;
+
+    deleteTask.mutate(taskToDelete.id, {
+      onSuccess: () => {
+        if (wasOnlyRowOnPage) setPage(page - 1);
+        setTaskToDelete(null);
+      },
+    });
+  }
+
+  function dismissDelete() {
+    setTaskToDelete(null);
+    deleteTask.reset();
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
-        <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Tasks</h1>
         <Link href="/tasks/new" className="rounded bg-blue-600 px-4 py-2 text-sm text-white">
-            New task
+          New task
         </Link>
       </div>
 
@@ -135,15 +158,23 @@ export default function TasksPage() {
                     )}
                   </p>
                 </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={task.status} />
-                    <PriorityBadge priority={task.priority} />
-                    <Link
-                        href={`/tasks/${task.id}/edit`}
-                        className="rounded border border-gray-500 px-2 py-1 text-xs hover:bg-gray-800"
-                    >
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={task.status} />
+                  <PriorityBadge priority={task.priority} />
+                  <Link
+                    href={`/tasks/${task.id}/edit`}
+                    aria-label={`Edit ${task.title}`}
+                    className="rounded border border-gray-500 px-2 py-1 text-xs hover:bg-gray-800"
+                  >
                     Edit
                   </Link>
+                  <button
+                    onClick={() => setTaskToDelete(task)}
+                    aria-label={`Delete ${task.title}`}
+                    className="rounded border border-red-500/60 px-2 py-1 text-xs text-red-300 hover:bg-red-950"
+                  >
+                    Delete
+                  </button>
                 </div>
               </li>
             ))}
@@ -162,6 +193,17 @@ export default function TasksPage() {
           />
         </>
       )}
+
+      <ConfirmDialog
+        open={taskToDelete !== null}
+        title="Delete this task?"
+        message={`"${taskToDelete?.title ?? ""}" will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        busy={deleteTask.isPending}
+        error={deleteTask.isError ? toApiError(deleteTask.error).detail : null}
+        onConfirm={confirmDelete}
+        onDismiss={dismissDelete}
+      />
     </main>
   );
 }
