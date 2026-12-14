@@ -18,8 +18,7 @@ import { formatDateTime, isOverdue } from "@/lib/format";
 import { toApiError } from "@/lib/problem";
 import type { TaskResponse } from "@/types/api";
 
-// Temporary: 5 per page so the demo data has 2 pages. We will set this back to 10 later.
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 // A grey, pulsing placeholder row shown while the list is loading.
 function TaskRowSkeleton() {
