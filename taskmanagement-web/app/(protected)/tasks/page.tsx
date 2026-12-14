@@ -148,7 +148,9 @@ export default function TasksPage() {
             {data.items.map((task) => (
               <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{task.title}</p>
+                  <Link href={`/tasks/${task.id}`} className="block truncate font-medium hover:underline">
+                    {task.title}
+                  </Link>
                   <p className="text-sm text-gray-400">
                     Due {formatDateTime(task.dueDateUtc)}
                     {isOverdue(task) && (
