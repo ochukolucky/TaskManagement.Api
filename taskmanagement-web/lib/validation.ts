@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isInThePast, isValidLocalInput } from "@/lib/dates";
 
 // Rules for the login form. These run in the browser before anything is sent to the API.
 export const loginSchema = z.object({
@@ -39,3 +40,27 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+// Rules for the task form (create and edit).
+export const taskFormSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required")
+    .max(200, "Title cannot exceed 200 characters"),
+  description: z.string().max(2000, "Description cannot exceed 2000 characters"),
+  dueDate: z
+    .string()
+    .min(1, "Due date is required")
+    .refine(isValidLocalInput, "Enter a valid date and time"),
+  priority: z.enum(["Low", "Medium", "High"]),
+    status: z.enum(["Pending", "InProgress", "Completed"]),
+});
+
+export type TaskFormValues = z.infer<typeof taskFormSchema>;
+
+// When creating, the due date must not be in the past (the API enforces this too).
+export const createTaskSchema = taskFormSchema.refine((values) => !isInThePast(values.dueDate), {
+  message: "Due date cannot be in the past",
+  path: ["dueDate"],
+});

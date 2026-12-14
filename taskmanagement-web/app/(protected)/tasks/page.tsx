@@ -13,6 +13,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useTasks } from "@/hooks/useTasks";
 import { formatDateTime, isOverdue } from "@/lib/format";
 import { toApiError } from "@/lib/problem";
+import Link from "next/link";
 
 // Temporary: 5 per page so the demo data has 2 pages. We will set this back to 10 later.
 const PAGE_SIZE = 5;
@@ -54,7 +55,12 @@ export default function TasksPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Tasks</h1>
+        <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Tasks</h1>
+        <Link href="/tasks/new" className="rounded bg-blue-600 px-4 py-2 text-sm text-white">
+            New task
+        </Link>
+      </div>
 
       <div>
         <label htmlFor="search" className="sr-only">
@@ -129,9 +135,15 @@ export default function TasksPage() {
                     )}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={task.status} />
-                  <PriorityBadge priority={task.priority} />
+                  <div className="flex items-center gap-2">
+                    <StatusBadge status={task.status} />
+                    <PriorityBadge priority={task.priority} />
+                    <Link
+                        href={`/tasks/${task.id}/edit`}
+                        className="rounded border border-gray-500 px-2 py-1 text-xs hover:bg-gray-800"
+                    >
+                    Edit
+                  </Link>
                 </div>
               </li>
             ))}
