@@ -29,6 +29,20 @@ public sealed class DbSeeder(AppDbContext db, IPasswordHasher hasher, TimeProvid
             ("Quarterly planning meeting", 10, TaskPriority.Medium, TaskItemStatus.Pending),
             ("Archive old tickets",       -5, TaskPriority.Low,    TaskItemStatus.Completed),
             ("Set up CI pipeline",        -2, TaskPriority.High,   TaskItemStatus.Completed),
+            ("Review security checklist",              3, TaskPriority.High,   TaskItemStatus.Pending),
+            ("Update onboarding guide",                6, TaskPriority.Low,    TaskItemStatus.Pending),
+            ("Fix pagination edge case",              -4, TaskPriority.Medium, TaskItemStatus.InProgress),
+            ("Prepare demo for stakeholders",          8, TaskPriority.High,   TaskItemStatus.InProgress),
+            ("Clean up feature branches",              9, TaskPriority.Low,    TaskItemStatus.Pending),
+            ("Migrate logging to structured format",  11, TaskPriority.Medium, TaskItemStatus.Pending),
+            ("Respond to client feedback",            -6, TaskPriority.High,   TaskItemStatus.Pending),
+            ("Write release notes",                   12, TaskPriority.Low,    TaskItemStatus.Pending),
+            ("Audit user permissions",                14, TaskPriority.High,   TaskItemStatus.Pending),
+            ("Optimize dashboard query",              15, TaskPriority.Medium, TaskItemStatus.InProgress),
+            ("Book team retrospective",               -8, TaskPriority.Low,    TaskItemStatus.Completed),
+            ("Upgrade NuGet packages",                -9, TaskPriority.Medium, TaskItemStatus.Completed),
+            ("Document API error format",             -3, TaskPriority.Medium, TaskItemStatus.Completed),
+            ("Set up staging database",               18, TaskPriority.High,   TaskItemStatus.Pending),
         };
 
         foreach (var s in samples)
