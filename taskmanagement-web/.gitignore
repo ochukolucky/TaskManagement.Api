@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+node_modules
+.next
+.env*
+__tests__
+tests
+vitest.config.mts
+vitest.setup.ts
+coverage
+*.tsbuildinfo
+Dockerfile
+.dockerignore
