@@ -34,6 +34,17 @@ services:
       Cors__AllowedOrigins__0: http://localhost:3000
     ports:
       - "8080:8080"
+      
+      
+  web:
+    build:
+      context: ./taskmanagement-web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080   # the address the BROWSER uses for the API
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
 
 volumes:
   sqldata:
